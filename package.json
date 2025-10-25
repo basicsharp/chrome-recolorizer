@@ -1,0 +1,26 @@
+{
+  "name": "recolorizer",
+  "version": "1.0.0",
+  "description": "Chrome extension to remove or adjust grayscale/desaturation CSS filters",
+  "type": "module",
+  "scripts": {
+    "dev": "vite build --watch --mode development",
+    "build": "vite build && npm run postbuild",
+    "postbuild": "mv dist/src/popup/popup.html dist/popup/popup.html 2>/dev/null || true && rmdir dist/src/popup dist/src 2>/dev/null || true",
+    "type-check": "tsc --noEmit"
+  },
+  "keywords": [
+    "chrome-extension",
+    "grayscale",
+    "saturation",
+    "color-filter"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/chrome": "^0.0.254",
+    "@types/node": "^20.10.4",
+    "typescript": "^5.3.3",
+    "vite": "^5.0.7"
+  }
+}
