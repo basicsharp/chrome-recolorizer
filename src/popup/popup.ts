@@ -3,6 +3,9 @@
  * Manages the extension popup UI and user interactions
  */
 
+// Make this file a module
+export {};
+
 interface SaturationConfig {
   enabled: boolean;
   saturation: number;
@@ -14,12 +17,17 @@ interface DomainSettings {
 
 // DOM Elements
 const domainElement = document.getElementById('domain') as HTMLParagraphElement;
+const globalToggle = document.getElementById('globalToggle') as HTMLInputElement;
 const enableToggle = document.getElementById('enableToggle') as HTMLInputElement;
 const saturationSlider = document.getElementById('saturationSlider') as HTMLInputElement;
 const currentValue = document.getElementById('currentValue') as HTMLSpanElement;
 const sliderSection = document.getElementById('sliderSection') as HTMLDivElement;
+const siteControls = document.getElementById('siteControls') as HTMLDivElement;
+const beforeAfterToggle = document.getElementById('beforeAfterToggle') as HTMLButtonElement;
+const toggleButtonText = document.getElementById('toggleButtonText') as HTMLSpanElement;
 
 let currentDomain = '';
+let isShowingOriginal = false;
 
 /**
  * Gets the current active tab's domain
@@ -40,17 +48,20 @@ async function loadSettings(): Promise<void> {
   currentDomain = await getCurrentDomain();
   domainElement.textContent = currentDomain;
 
-  const result = await chrome.storage.sync.get(['domainSettings']);
+  const result = await chrome.storage.sync.get(['domainSettings', 'globalEnabled']);
   const domainSettings: DomainSettings = result.domainSettings || {};
+  const globalEnabled = result.globalEnabled !== false; // Default to true
   const config: SaturationConfig = domainSettings[currentDomain] || {
     enabled: true,
     saturation: 100,
   };
 
+  globalToggle.checked = globalEnabled;
   enableToggle.checked = config.enabled;
   saturationSlider.value = config.saturation.toString();
   currentValue.textContent = `${config.saturation}%`;
 
+  updateGlobalState(globalEnabled);
   updateSliderSectionState(config.enabled);
 }
 
@@ -73,6 +84,17 @@ async function saveSettings(config: SaturationConfig): Promise<void> {
 }
 
 /**
+ * Updates the global UI state
+ */
+function updateGlobalState(enabled: boolean): void {
+  if (enabled) {
+    siteControls.classList.remove('disabled');
+  } else {
+    siteControls.classList.add('disabled');
+  }
+}
+
+/**
  * Updates the slider section visibility based on enabled state
  */
 function updateSliderSectionState(enabled: boolean): void {
@@ -82,6 +104,29 @@ function updateSliderSectionState(enabled: boolean): void {
     sliderSection.classList.add('disabled');
   }
 }
+
+/**
+ * Notifies content script to update
+ */
+async function notifyContentScript(message: any): Promise<void> {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  if (tab.id) {
+    chrome.tabs.sendMessage(tab.id, message);
+  }
+}
+
+/**
+ * Handles global toggle changes
+ */
+globalToggle.addEventListener('change', async () => {
+  const enabled = globalToggle.checked;
+
+  await chrome.storage.sync.set({ globalEnabled: enabled });
+  updateGlobalState(enabled);
+
+  // Notify all tabs to update
+  await notifyContentScript({ type: 'updateSettings' });
+});
 
 /**
  * Handles enable toggle changes
@@ -96,18 +141,43 @@ enableToggle.addEventListener('change', async () => {
 });
 
 /**
- * Handles saturation slider changes
+ * Handles saturation slider changes - Real-time preview
  */
-saturationSlider.addEventListener('input', () => {
+let previewTimeout: number | null = null;
+
+saturationSlider.addEventListener('input', async () => {
   const saturation = parseInt(saturationSlider.value, 10);
   currentValue.textContent = `${saturation}%`;
+
+  // Clear previous timeout
+  if (previewTimeout !== null) {
+    clearTimeout(previewTimeout);
+  }
+
+  // Debounce the preview update (300ms)
+  previewTimeout = window.setTimeout(async () => {
+    const enabled = enableToggle.checked;
+    await saveSettings({ enabled, saturation });
+  }, 300);
 });
 
-saturationSlider.addEventListener('change', async () => {
-  const saturation = parseInt(saturationSlider.value, 10);
-  const enabled = enableToggle.checked;
+/**
+ * Handles before/after toggle
+ */
+beforeAfterToggle.addEventListener('click', async () => {
+  isShowingOriginal = !isShowingOriginal;
 
-  await saveSettings({ enabled, saturation });
+  if (isShowingOriginal) {
+    // Show original (disable filter temporarily)
+    beforeAfterToggle.classList.add('active');
+    toggleButtonText.textContent = 'Show Modified';
+    await notifyContentScript({ type: 'showOriginal' });
+  } else {
+    // Show modified (re-enable filter)
+    beforeAfterToggle.classList.remove('active');
+    toggleButtonText.textContent = 'Show Original';
+    await notifyContentScript({ type: 'updateSettings' });
+  }
 });
 
 // Initialize popup

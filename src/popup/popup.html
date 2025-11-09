@@ -14,14 +14,24 @@
     </header>
 
     <main>
-      <div class="toggle-section">
+      <div class="toggle-section global-toggle">
         <label class="toggle-label">
-          <input type="checkbox" id="enableToggle" />
-          <span class="toggle-text">Enable for this site</span>
+          <input type="checkbox" id="globalToggle" />
+          <span class="toggle-text">Extension Enabled</span>
         </label>
       </div>
 
-      <div class="slider-section" id="sliderSection">
+      <div class="divider"></div>
+
+      <div class="site-controls" id="siteControls">
+        <div class="toggle-section">
+          <label class="toggle-label">
+            <input type="checkbox" id="enableToggle" />
+            <span class="toggle-text">Enable for this site</span>
+          </label>
+        </div>
+
+        <div class="slider-section" id="sliderSection">
         <label for="saturationSlider">Saturation Level</label>
         <div class="slider-container">
           <input
@@ -51,9 +61,16 @@
         <div class="value-display">
           Current: <strong id="currentValue">100%</strong>
         </div>
+        <div class="action-buttons">
+          <button id="beforeAfterToggle" class="btn-secondary" title="Toggle between original and modified view">
+            <span id="toggleButtonText">Show Original</span>
+          </button>
+        </div>
+
         <p class="help-text">
           Adjust saturation level for this website. 100% removes all grayscale filters.
         </p>
+        </div>
       </div>
     </main>
   </div>

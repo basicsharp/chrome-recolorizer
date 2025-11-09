@@ -4,11 +4,17 @@ A Chrome extension that removes or adjusts grayscale and desaturation CSS filter
 
 ## Features
 
+### Core Functionality
 - **Per-Domain Settings**: Configure saturation levels independently for each website
 - **Custom Saturation Control**: Adjust color saturation with a slider (0%, 25%, 50%, 75%, 100%)
 - **Persistent Settings**: Your preferences are saved and synced across devices
-- **Simple Toggle**: Easily enable or disable the extension for specific sites
-- **Modern UI**: Clean, intuitive popup interface
+
+### Phase 1 Enhancements ✨
+- **Global Enable/Disable**: Master switch to control the entire extension
+- **Real-time Preview**: See changes instantly as you move the slider (no apply button needed!)
+- **Before/After Comparison**: Toggle button to compare original vs modified view
+- **Professional Icons**: Color spectrum gradient design representing saturation control
+- **Modern UI**: Clean, intuitive popup with smooth transitions and hover effects
 
 ## Installation
 
@@ -44,14 +50,17 @@ npm run dev
 ## Usage
 
 1. **Click the extension icon** in your browser toolbar
-2. **Toggle the extension** on/off for the current website
-3. **Adjust the slider** to set your preferred saturation level:
+2. **Use the global toggle** to enable/disable the entire extension
+3. **Toggle per-site** to enable/disable for the current website
+4. **Adjust the slider** to set your preferred saturation level:
    - **0%**: Completely grayscale
    - **25%**: Subtle color
    - **50%**: Moderate saturation
    - **75%**: High saturation
    - **100%**: Full color restoration (removes all grayscale filters)
-4. Settings are **automatically saved** per domain
+5. **Click "Show Original"** to temporarily see the unmodified page
+6. Changes apply **instantly** with real-time preview
+7. Settings are **automatically saved** per domain
 
 ## How It Works
 

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="colorGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#888;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#667eea;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+    </linearGradient>
+    <filter id="shadow">
+      <feDropShadow dx="0" dy="1" stdDeviation="2" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+
+  <!-- Background circle -->
+  <circle cx="8" cy="8" r="6" fill="url(#colorGradient)" filter="url(#shadow)"/>
+
+  <!-- Inner circle with gradient -->
+  <circle cx="8" cy="8" r="6" fill="white" opacity="0.2"/>
+
+  <!-- Saturation symbol (S letter) -->
+  <text x="8" y="10.666666666666666"
+        font-family="Arial, sans-serif"
+        font-size="8"
+        font-weight="bold"
+        text-anchor="middle"
+        fill="white">S</text>
+</svg>

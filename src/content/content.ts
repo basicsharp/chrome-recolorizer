@@ -3,6 +3,9 @@
  * Removes or adjusts grayscale/desaturation CSS filters on web pages
  */
 
+// Make this file a module
+export {};
+
 interface SaturationConfig {
   enabled: boolean;
   saturation: number; // 0-100
@@ -96,6 +99,13 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       sendResponse({ success: true });
     });
     return true; // Keep message channel open for async response
+  }
+
+  if (message.type === 'showOriginal') {
+    // Temporarily remove filter to show original page
+    removeFilterOverride();
+    sendResponse({ success: true });
+    return true;
   }
 
   if (message.type === 'getSettings') {
